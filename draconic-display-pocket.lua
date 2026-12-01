@@ -78,8 +78,8 @@ local function main()
             term.clear()
             term.setCursorPos(1, 1)
             local number, unit = format_si(rf)
-            writeWithColor(term, colors.purple, format_int(number, 3) .. " ")
-            writeWithColor(term, colors.green, unit)
+            writeWithColor(colors.purple, format_int(number, 3) .. " ")
+            writeWithColor(colors.green, unit)
         end
         sleep(1)
     end
