@@ -45,7 +45,7 @@ local function main()
     local modem = peripheral.wrap(modemAddress)
 
     while true do
-        local rf = pylon.getStoredEnergy()
+        local rf = pylon.getEnergyStored()
         sendRF(modem, rf)
         sleep(1)
     end
