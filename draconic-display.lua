@@ -37,6 +37,17 @@ local function format_si(number)
     return number, SI_UNITS[unit]
 end
 
+local function format_int(number, decimals)
+    local i, j, minus, int, fraction = tostring(number):find('([-]?)(%d+)([.]?%d*)')
+
+    -- reverse the int-string and append a comma to all blocks of 3 digits
+    int = int:reverse():gsub("(%d%d%d)", "%1,")
+
+    -- reverse the int-string back remove an optional comma and put the
+    -- optional minus and fractional part back
+    return minus .. int:reverse():gsub("^,", "") .. fraction:sub(1, decimals)
+end
+
 local function writeWithColor(monitor, color, text)
     monitor.setTextColor(color)
     monitor.write(text)
@@ -76,7 +87,7 @@ local function main()
             monitor.clear()
             monitor.setCursorPos(1, 1)
             local number, unit = format_si(rf)
-            writeWithColor(monitor, colors.purple, number .. " ")
+            writeWithColor(monitor, colors.purple, format_int(number, 3) .. " ")
             writeWithColor(monitor, colors.green, unit)
         end
         sleep(1)
