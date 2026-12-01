@@ -26,6 +26,23 @@ local function receiveRF()
     return message
 end
 
+local SI_UNITS = { "FE", "kFE", "MFE", "GFE", "TFE", "PFE", "EFE", "ZFE", "YFE", "RFE", "QFE" }
+
+local function format_si(number)
+    local unit = 1
+    while number >= 1024 do
+        number = number / 1024
+        unit = unit + 1
+    end
+    return number, SI_UNITS[unit]
+end
+
+local function writeWithColor(monitor, color, text)
+    monitor.setTextColor(color)
+    monitor.write(text)
+    monitor.setTextColor(colors.white)
+end
+
 local function main()
     if arg[1] == "--help" or arg[1] == "-h" or arg[1] == "help" then
         print(help)
@@ -54,11 +71,13 @@ local function main()
     monitor.setTextScale(2.5)
 
     while true do
-        local rf = receiveRF()
+        local rf = tonumber(tostring(receiveRF()))
         if rf ~= nil then
             monitor.clear()
             monitor.setCursorPos(1, 1)
-            monitor.write(rf)
+            local number, unit = format_si(rf)
+            writeWithColor(monitor, colors.purple, number .. " ")
+            writeWithColor(monitor, colors.green, unit)
         end
         sleep(1)
     end
