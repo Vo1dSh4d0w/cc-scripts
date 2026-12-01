@@ -30,8 +30,8 @@ local SI_UNITS = { "FE", "kFE", "MFE", "GFE", "TFE", "PFE", "EFE", "ZFE", "YFE",
 
 local function format_si(number)
     local unit = 1
-    while number >= 1024 do
-        number = number / 1024
+    while number >= 1000 do
+        number = number / 1000
         unit = unit + 1
     end
     return number, SI_UNITS[unit]
