@@ -72,8 +72,6 @@ local function main()
 
     modem.open(channel)
 
-    term.setTextScale(2.5)
-
     while true do
         local rf = tonumber(tostring(receiveRF()))
         if rf ~= nil then
