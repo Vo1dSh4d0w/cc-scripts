@@ -29,6 +29,7 @@ end
 local function change_flow(flow_gate, delta)
     local current = flow_gate.getSignalLowFlow()
     flow_gate.setSignalLowFlow(current + delta)
+    print("Flow changed: " .. current .. " -> " .. flow_gate.getSignalLowFlow())
 end
 
 local function panic_mode(flow_gate, chat_box)
@@ -42,16 +43,34 @@ end
 local function main()
     local peripherals = peripheral.getNames()
 
-    local reactor = findPeripheralByType(peripherals, "draconic_reactor")
-    local flow_gate = findPeripheralByType(peripherals, "flow_gate")
-    local chat_box = findPeripheralByType(peripherals, "chat_box")
+    local reactor_address = findPeripheralByType(peripherals, "draconic_reactor")
+    if not reactor_address then
+        print("No draconic reactor found")
+        return
+    end
+    local flow_gate_address = findPeripheralByType(peripherals, "flow_gate")
+    if not flow_gate_address then
+        print("No flow gate found")
+        return
+    end
+    local chat_box_address = findPeripheralByType(peripherals, "chat_box")
+    if not chat_box_address then
+        print("No chat box found")
+        return
+    end
+
+    local reactor = peripheral.wrap(reactor_address)
+    local flow_gate = peripheral.wrap(flow_gate_address)
+    local chat_box = peripheral.wrap(chat_box_address)
 
     while true do
         if should_enable_panic_mode(reactor) then
+            print("PANIC MODE ENABLED")
             panic_mode(flow_gate, chat_box)
         end
 
         if shouldIncreaseEnergyOutput(reactor) then
+            print("Increasing energy output..")
             change_flow(flow_gate, INCREMENT)
         end
 
