@@ -3,7 +3,11 @@ local MAX_TEMPERATURE = 7800
 local MIN_ENERGY_SATURATION = 400000000
 local INCREMENT = 1000000
 
+local USE_PANIC_MODE = false
 local PANIC_MODE_THRESHOLD = 7980
+
+-- cool or heat
+local MODE = "heat"
 
 local function findPeripheralByType(peripherals, type)
     for _, peripheralAddress in ipairs(peripherals) do
@@ -20,10 +24,10 @@ local function should_enable_panic_mode(reactor)
     return reactorInfo.temperature > PANIC_MODE_THRESHOLD
 end
 
-local function shouldIncreaseEnergyOutput(reactor)
+local function shouldChangeEnergyOutput(reactor)
     local reactorInfo = reactor.getReactorInfo();
 
-    return reactorInfo.temperature < MAX_TEMPERATURE and reactorInfo.energySaturation > MIN_ENERGY_SATURATION
+    return (MODE == "cool" and reactorInfo.temperature > MAX_TEMPERATURE) or (MODE == "heat" and reactorInfo.temperature < MAX_TEMPERATURE) and reactorInfo.energySaturation > MIN_ENERGY_SATURATION
 end
 
 local function change_flow(flow_gate, delta)
@@ -64,14 +68,18 @@ local function main()
     local chat_box = peripheral.wrap(chat_box_address)
 
     while true do
-        if should_enable_panic_mode(reactor) then
+        if USE_PANIC_MODE and should_enable_panic_mode(reactor) then
             print("PANIC MODE ENABLED")
             panic_mode(flow_gate, chat_box)
         end
 
-        if shouldIncreaseEnergyOutput(reactor) then
+        if shouldChangeEnergyOutput(reactor) then
             print("Increasing energy output..")
-            change_flow(flow_gate, INCREMENT)
+            local increment = INCREMENT
+            if MODE == "cool" then
+                increment = -increment
+            end
+            change_flow(flow_gate, increment)
         end
 
         os.sleep(1)
